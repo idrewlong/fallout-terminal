@@ -131,6 +131,10 @@ This rewrites `~/.config/herdr/config.toml` and reloads herdr. Ghostty keeps its
 
 The knobs are at the top of `ghostty/shaders/crt.glsl`: `TINT` (0 keeps app colors, 1 is all green), `CURVE`, `SCAN`, `SCAN_PX`, `GLOW`, `VIGNETTE`, `FLICKER`. Set one to `0.0` to turn it off, then press `cmd+shift+,` in Ghostty. On battery, set `custom-shader-animation = false` in the Ghostty config.
 
+### Local overrides
+
+For personal tweaks you don't want in a fork, make `~/.config/herdr/local-overrides.sh` executable. `install.sh` runs it on every install, after copying the config, with the config path as its argument, so your changes survive reinstalls. It should be safe to run more than once.
+
 ### Everything else
 
 

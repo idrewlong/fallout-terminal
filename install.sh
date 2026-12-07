@@ -42,7 +42,7 @@ has bat || note "bat: not found (the cheat sheet falls back to less)"
 if [[ "$(uname)" == Darwin ]]; then
   has terminal-notifier || note "for clickable herdr notifications: brew install terminal-notifier"
 fi
-herdr status server 2>/dev/null | grep -q "status: running" || warn "herdr isn't running: start herdr once in another terminal, then rerun so plugins can install"
+[[ "$(herdr status server 2>/dev/null)" == *"status: running"* ]] || warn "herdr isn't running: start herdr once in another terminal, then rerun so plugins can install"
 
 # ---------------------------------------------------------------------------
 say "2/6 herdr config, scripts, sounds, cheat sheet ($HERDR_DIR)"
@@ -125,6 +125,15 @@ if has ghostty || [[ -d /Applications/Ghostty.app ]]; then
   note "Ghostty config installed; new Ghostty windows open herdr with the CRT shader"
 else
   note "Ghostty not found, skipped (macOS: brew install --cask ghostty, then rerun)"
+fi
+
+# ---------------------------------------------------------------------------
+# Personal tweaks that shouldn't live in this repo: make ~/.config/herdr/local-overrides.sh
+# executable and it runs here with the installed config.toml path, on every install.
+LOCAL_OVERRIDES="$HERDR_DIR/local-overrides.sh"
+if [[ -x "$LOCAL_OVERRIDES" ]]; then
+  say "Local overrides ($LOCAL_OVERRIDES)"
+  run "$LOCAL_OVERRIDES" "$HERDR_DIR/config.toml" || warn "local overrides failed"
 fi
 
 # ---------------------------------------------------------------------------
