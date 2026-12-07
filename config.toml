@@ -1,0 +1,211 @@
+onboarding = false
+# fallout-terminal: a green phosphor CRT look for herdr, with tmux-style keys.
+# tmux session -> herdr workspace, tmux window -> herdr tab, tmux pane -> herdr pane
+
+[theme]
+# palette: phosphor
+# Colors throughout this file come from one palette. Switch with scripts/herdr-palette.py
+# (dusk = synthwave, phosphor = green CRT, amber = amber CRT). The [theme.custom] values
+# override the base theme's tokens.
+name = "tokyo-night"
+
+auto_switch = false
+[theme.custom]
+accent = "#41ff6b"
+# The active tab is drawn as panel_bg text on an accent background, so panel_bg stays dark
+panel_bg = "#050a05"
+sidebar_bg = "#071007"
+active_row_bg = "#0f2a12"
+selection_bg = "#164a1c"
+surface0 = "#0c1f0e"
+surface1 = "#123016"
+surface_dim = "#091509"
+overlay0 = "#2f6b36"
+overlay1 = "#4f9a58"
+text = "#b6ffb0"
+subtext0 = "#7fd486"
+mauve = "#2bd94f"
+green = "#d4ffcc"
+yellow = "#c8ff66"
+red = "#ff6b3d"
+blue = "#33cc66"
+teal = "#5cffa8"
+peach = "#ffb641"
+
+[terminal]
+# Matches -c "#{pane_current_path}" on every split, window, and session
+new_cwd = "follow"
+
+[keys]
+prefix = "ctrl+space"
+
+# Config and help
+reload_config = "prefix+q"
+help = "prefix+?"
+detach = "prefix+d"
+
+# Copy mode
+copy_mode = "prefix+["
+
+# Panes
+split_horizontal = ["prefix+h", "alt+enter"]
+split_vertical = ["prefix+v", "alt+shift+enter"]
+close_pane = ["prefix+x", "alt+esc"]
+zoom = "prefix+z"
+last_pane = "prefix+;"
+
+focus_pane_left = "ctrl+alt+left"
+focus_pane_down = "ctrl+alt+down"
+focus_pane_up = "ctrl+alt+up"
+focus_pane_right = "ctrl+alt+right"
+
+resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
+
+# Like resize-pane on C-M-S-arrows
+resize_pane_left = "ctrl+alt+shift+left"
+resize_pane_down = "ctrl+alt+shift+down"
+resize_pane_up = "ctrl+alt+shift+up"
+resize_pane_right = "ctrl+alt+shift+right"
+
+# No tmux equivalent; herdr's default prefix+shift+p is taken by previous session
+rename_pane = "prefix+shift+o"
+
+# Windows -> tabs
+new_tab = "prefix+c"
+rename_tab = "prefix+r"
+close_tab = "prefix+k"
+switch_tab = ["prefix+1..9", "alt+1..9"]
+previous_tab = ["prefix+p", "alt+left"]
+next_tab = ["prefix+n", "alt+right"]
+
+# Like swap-window -t -1/+1 on M-S-Left/Right
+move_tab_previous = "alt+shift+left"
+move_tab_next = "alt+shift+right"
+
+# Sessions -> workspaces
+new_workspace = "prefix+shift+c"
+rename_workspace = "prefix+shift+r"
+close_workspace = "prefix+shift+k"
+previous_workspace = ["prefix+shift+p", "alt+up"]
+next_workspace = ["prefix+shift+n", "alt+down"]
+
+# lazygit over the current layout, like tmux display-popup
+[[keys.command]]
+key = "prefix+alt+g"
+type = "popup"
+command = "lazygit"
+width = "85%"
+height = "85%"
+
+# Cheat sheet: workspaces, keys, what the bars mean (cheatsheet.md in this repo)
+[[keys.command]]
+key = "prefix+i"
+type = "popup"
+command = "bat --style=plain --language=md --paging=always ~/.config/herdr/cheatsheet.md 2>/dev/null || less ~/.config/herdr/cheatsheet.md"
+width = "80%"
+height = "85%"
+
+[[keys.command]]
+key = ["prefix+u", "prefix+shift+u"]
+type = "plugin_action"
+command = "herdr-pacer.dock-toggle"
+description = "show or hide the usage dock"
+
+[ui]
+accent = "#41ff6b"
+
+# Room for the agent cards (scripts/herdr-cards.py)
+sidebar_width = 34
+sidebar_max_width = 40
+
+# Blocked agents first, then working, then the rest
+agent_panel_sort = "priority"
+
+# Glyphs make blocked/working/done easy to tell apart at a glance
+status_indicators = "symbols"
+show_agent_labels_on_pane_borders = true
+
+# tmux drew single-line dividers between adjacent panes and no outer frame
+pane_gaps = false
+pane_outer_borders = false
+
+# tmux had no scrollbar column beside its panes
+pane_scrollbars = false
+
+# kill-window and kill-session never asked
+confirm_close = false
+
+# automatic-rename gave windows a name without prompting
+prompt_new_tab_name = false
+
+# set -g mouse on
+mouse_capture = true
+
+# Left to right: the agent-card feeder (prints nothing), every agent's state + all Claude todo
+# progress (scripts/herdr-bar.sh), Claude's 5h and weekly usage (herdr-pacer), then zoom flag,
+# host and clock
+tab_bar_right = [
+  { type = "command", command = "~/.config/herdr/scripts/herdr-cards.py", interval_seconds = 2, timeout_seconds = 2 },
+  { type = "command", command = "~/.config/herdr/scripts/herdr-bar.sh", interval_seconds = 2, timeout_seconds = 2 },
+  { type = "command", command = "'@PACER_BIN@' tabbar claude", interval_seconds = 30, timeout_seconds = 3 },
+  { type = "zoom" },
+  { type = "hostname" },
+  { type = "datetime", format = "%H:%M" },
+]
+tab_bar_right_separator = "  │  "
+
+# Window title like tmux's '#h:#W'. It resolves on the server, so remote sessions
+# name the remote host.
+window_title = "{hostname}: {workspace}"
+
+# OS notification when a background agent finishes or needs approval
+[ui.toast]
+delivery = "system"
+
+# Different sounds for "done" (soft rising chime) and "needs you" (sharp double ping), so a
+# blocked agent is audible without looking. Made with ffmpeg; regenerate or swap freely.
+[ui.sound]
+enabled = true
+done_path = "sounds/done.mp3"
+request_path = "sounds/request.mp3"
+
+# Space rows: sidebar number (herdr-numbering plugin), name, the workspace's agents (●working
+# ▲blocked ✓done), branch, and the summed Claude todo
+# progress of its panes (scripts/herdr-bar.sh). Empty values and rows disappear.
+[ui.sidebar.spaces]
+rows = [
+  ["state_icon", { token = "$number", fg = "#2f6b36" }, { token = "workspace", bold = true, fg = "#41ff6b" }, { token = "$wsagents", fg = "#ffb641", rules = [{ contains = "▲", fg = "#ff6b3d", bold = true }] }],
+  [{ token = "branch", fg = "#5cffa8" }, "git_status"],
+  [{ token = "$wsbar", fg = "#2bd94f", rules = [{ starts_with = "▰▰▰▰▰▰▰▰", fg = "#d4ffcc" }] }, { token = "$wscount", fg = "#2f6b36" }],
+]
+
+# Agent cards. scripts/herdr-cards.py reports a [WORK]/[IDLE]/[DONE]/[WAIT] badge with time in that
+# state, $desc (the agent's terminal title) and $hr, the rule under each card. Claude cards add the
+# todo bar, current step and latest tool call (scripts/claude-progress.py) and the context bar
+# (herdr-pacer). The 5h and weekly bars are the same for every agent, so they live in the tab bar only.
+# herdr-pacer rewrites `rows` when its settings change. Unreported tokens and empty rows disappear.
+[ui.sidebar.agents]
+row_gap = 1
+rows = [
+  [{ token = "$badge", bold = true, fg = "#4f9a58", rules = [{ starts_with = "[WORK]", fg = "#41ff6b" }, { starts_with = "[WAIT]", fg = "#ff6b3d" }, { starts_with = "[DONE]", fg = "#d4ffcc" }] }, { token = "workspace", bold = true, fg = "#b6ffb0" }],
+  [{ token = "$desc", fg = "#4f9a58" }],
+  [{ token = "agent", fg = "#2bd94f" }, { token = "tab", dim = true }],
+  [{ token = "$hr", fg = "#123016" }],
+]
+
+[ui.sidebar.agents.rows_by_agent]
+claude = [
+  [{ token = "$badge", bold = true, fg = "#4f9a58", rules = [{ starts_with = "[WORK]", fg = "#41ff6b" }, { starts_with = "[WAIT]", fg = "#ff6b3d" }, { starts_with = "[DONE]", fg = "#d4ffcc" }] }, { token = "workspace", bold = true, fg = "#b6ffb0" }],
+  [{ token = "$desc", fg = "#4f9a58" }],
+  [{ token = "$bar", fg = "#41ff6b", rules = [{ starts_with = "▰▰▰▰▰▰▰▰", fg = "#d4ffcc" }] }, { token = "$count", fg = "#4f9a58" }],
+  [{ token = "$step", fg = "#b6ffb0", rules = [{ starts_with = "✓", fg = "#d4ffcc" }] }],
+  [{ token = "$doing", fg = "#4f9a58", rules = [
+    { starts_with = "$", fg = "#c8ff66" },
+    { starts_with = "✎", fg = "#d4ffcc" },
+    { starts_with = "↯", fg = "#2bd94f" },
+    { starts_with = "⌕", fg = "#5cffa8" },
+    { starts_with = "◍", fg = "#5cffa8" },
+  ] }],
+  [{ token = "$pacer_ctx_ok", fg = "#d4ffcc" }, { token = "$pacer_ctx_warn", fg = "#ffb641" }, { token = "$pacer_ctx_hot", fg = "#c8ff66" }, { token = "$pacer_ctx_crit", fg = "#ff6b3d" }, { token = "$pacer_ctx", fg = "#1c3a20" }],
+  [{ token = "$hr", fg = "#123016" }],
+]

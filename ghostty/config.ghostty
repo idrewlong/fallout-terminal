@@ -1,0 +1,54 @@
+# fallout-terminal for Ghostty: green phosphor CRT to match the herdr "phosphor" palette.
+# install.sh copies this to ~/.config/ghostty/config.ghostty (filling in @HERDR_BIN@) and links
+# shaders/. Reload with cmd+shift+,
+
+# Start herdr in every new window
+command = @HERDR_BIN@
+
+# JetBrains Mono is Ghostty's built-in default; set font-family to change it
+font-size = 14
+adjust-cell-height = 10%
+
+# CRT look (shaders/crt.glsl has the knobs). Animation keeps the flicker moving; set it to
+# false to save battery, which also freezes the flicker.
+custom-shader = shaders/crt.glsl
+custom-shader-animation = true
+
+# Phosphor colors: shades of green, with amber and orange-red kept for warnings and errors
+background = #050a05
+foreground = #b6ffb0
+cursor-color = #41ff6b
+cursor-text = #050a05
+cursor-style = block
+selection-background = #164a1c
+selection-foreground = #d4ffcc
+palette = 0=#071007
+palette = 1=#ff6b3d
+palette = 2=#41ff6b
+palette = 3=#ffb641
+palette = 4=#2bd94f
+palette = 5=#8cff9e
+palette = 6=#5cffa8
+palette = 7=#b6ffb0
+palette = 8=#2f6b36
+palette = 9=#ff8a5c
+palette = 10=#7dff96
+palette = 11=#ffd25c
+palette = 12=#4fe36d
+palette = 13=#b0ffbc
+palette = 14=#8affc4
+palette = 15=#e6ffe2
+
+# Window
+window-padding-x = 14
+window-padding-y = 10
+window-padding-color = extend
+macos-titlebar-style = transparent
+background-opacity = 0.97
+background-blur = 20
+window-save-state = always
+
+# herdr's keys use alt (alt+1..9, alt+arrows), so option must act as alt
+macos-option-as-alt = true
+# ctrl+space is herdr's prefix; don't let Ghostty take it
+keybind = ctrl+space=unbind
